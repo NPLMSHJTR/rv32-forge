@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  rust-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add wasm32 target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Clippy static analysis (-D warnings)
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Run RV32IM ISA, Assembler, Disassembler & Demo tests
+        run: cargo test -- --nocapture
+      - name: Build native release CLI & smoke-test RV32IM Mandelbrot
+        run: |
+          cargo build --release --bin rv32-forge
+          ./target/release/rv32-forge --smoke-test
+      - name: Build WebAssembly cdylib (wasm32-unknown-unknown)
+        run: |
+          cargo build --lib --target wasm32-unknown-unknown --release
+          ls -lh target/wasm32-unknown-unknown/release/rv32_forge.wasm

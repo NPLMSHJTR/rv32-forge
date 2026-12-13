@@ -1,0 +1,36 @@
+name: Deploy GitHub Pages (Rust WASM)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile pure-Rust RV32IM SoC to WebAssembly
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --lib --target wasm32-unknown-unknown --release
+          cp target/wasm32-unknown-unknown/release/rv32_forge.wasm docs/rv32_forge.wasm
+          ls -lh docs/rv32_forge.wasm
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

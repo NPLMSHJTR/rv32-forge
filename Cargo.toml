@@ -1,0 +1,23 @@
+[package]
+name = "rv32-forge"
+version = "1.0.0"
+edition = "2021"
+authors = ["NPLMSHJTR"]
+description = "Zero-dependency pure-Rust RV32IM RISC-V CPU core, two-pass assembler, disassembler, and 64x64 MMIO GPU/UART SoC compiled to WebAssembly and native CLI."
+license = "MIT"
+repository = "https://github.com/NPLMSHJTR/rv32-forge"
+homepage = "https://nplmshjtr.github.io/rv32-forge/"
+
+[lib]
+name = "rv32_forge"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "rv32-forge"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"

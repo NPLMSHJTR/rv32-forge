@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rv32-forge — Rust + WebAssembly RISC-V (RV32IM) CPU 核心与实时汇编 IDE</title>
+  <meta name="description" content="Complete pure-Rust RV32IM RISC-V CPU core, two-pass assembler, disassembler, 64x64 MMIO GPU framebuffer, and UART SoC compiled to WebAssembly." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="chip-icon" aria-hidden="true">RV32</div>
+      <div>
+        <h1>rv32-forge <span class="rust-pill">Rust → WASM</span></h1>
+        <p class="subtitle">纯 Rust 完整 RV32IM 处理器内核 · 两遍汇编器 / 反汇编器 · 64×64 显存 MMIO SoC</p>
+      </div>
+    </div>
+
+    <div class="telemetry-strip">
+      <div class="tele-pill">
+        <span class="tele-label">PC 程序计数器</span>
+        <span id="tele-pc" class="tele-val mono">0x0000</span>
+      </div>
+      <div class="tele-pill">
+        <span class="tele-label">已执行指令周期</span>
+        <span id="tele-cycles" class="tele-val mono">0</span>
+      </div>
+      <div class="tele-pill">
+        <span class="tele-label">运行状态</span>
+        <span id="tele-state" class="tele-val mono">Loading WASM…</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="assemble-btn" class="btn btn-primary" type="button">⚡ 汇编并烧录</button>
+      <button id="run-btn" class="btn" type="button">▶ 运行 / 暂停</button>
+      <button id="step-btn" class="btn" type="button">⏭ 单步 Step</button>
+      <button id="reset-btn" class="btn" type="button">↺ 复位</button>
+      <a class="btn btn-ghost" href="https://github.com/NPLMSHJTR/rv32-forge/releases" target="_blank" rel="noopener">原生 CLI 下载 ↗</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="left-col">
+      <div class="demo-bar" id="demo-bar"></div>
+
+      <div class="editor-card">
+        <div class="card-head">
+          <h2>RISC-V (RV32IM) 汇编源码编辑器</h2>
+          <span id="asm-status" class="status-chip mono">准备就绪</span>
+        </div>
+        <textarea id="asm-editor" spellcheck="false" aria-label="RISC-V RV32IM 汇编编辑器"></textarea>
+        <div class="editor-foot">
+          <span>支持全部 RV32I + M 乘除扩展、标签、伪指令 (<code>li/la/mv/call/ret/bgt</code>) 与 <code>.data/.byte/.asciz</code></span>
+          <label class="speed-box">
+            频率
+            <select id="speed-select">
+              <option value="200">低速观察 (200 inst/帧)</option>
+              <option value="8000">中速绘制 (8K inst/帧)</option>
+              <option value="45000" selected>全速实时 (45K inst/帧)</option>
+              <option value="200000">超频极速 (200K inst/帧)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="uart-card">
+        <div class="card-head">
+          <h2>UART 串口终端 (MMIO <code>0x10000000</code> / <code>ECALL</code>)</h2>
+          <span class="badge mono">115200 virtual baud</span>
+        </div>
+        <pre id="uart-out" class="uart-out mono"></pre>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="screen-card">
+        <div class="card-head">
+          <h2>64×64 RGBA 显存监视器 (<code>0x20000000</code>)</h2>
+          <button id="snap-btn" class="btn btn-sm" type="button">📸 导出 PNG</button>
+        </div>
+        <div class="crt-frame">
+          <canvas id="fb-canvas" width="64" height="64" aria-label="RISC-V 64x64 MMIO 像素显存输出"></canvas>
+        </div>
+        <div class="mmio-map mono">
+          <span>RAM: 0x0000–0xFFFF</span>
+          <span>FB: 0x20000000</span>
+          <span>CYCLE: 0x30000000</span>
+          <span>RNG: 0x30000004</span>
+        </div>
+      </div>
+
+      <div class="disasm-card">
+        <div class="card-head">
+          <h2>实时反汇编流水线 (PC 窗口)</h2>
+          <span class="badge mono">32-bit LE</span>
+        </div>
+        <pre id="disasm-view" class="disasm-view mono"></pre>
+      </div>
+
+      <div class="regs-card">
+        <div class="card-head">
+          <h2>RV32IM 32 位通用寄存器堆 (<code>x0–x31</code>)</h2>
+          <span class="badge">高亮最近写入</span>
+        </div>
+        <div id="regs-grid" class="regs-grid mono"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
