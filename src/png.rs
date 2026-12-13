@@ -54,16 +54,19 @@ pub fn encode_rgba_png(
     let out_w = w * s;
     let out_h = h * s;
     let mut raw = Vec::with_capacity((out_w * 4 + 1) * out_h);
+    let mut row_buf = Vec::with_capacity(out_w * 4 + 1);
     for y in 0..h {
-        for _ in 0..s {
-            raw.push(0);
-            for x in 0..w {
-                let p = (y * w + x) * 4;
-                let px = &rgba[p..p + 4];
-                for _ in 0..s {
-                    raw.extend_from_slice(px);
-                }
+        row_buf.clear();
+        row_buf.push(0);
+        for x in 0..w {
+            let p = (y * w + x) * 4;
+            let px = &rgba[p..p + 4];
+            for _ in 0..s {
+                row_buf.extend_from_slice(px);
             }
+        }
+        for _ in 0..s {
+            raw.extend_from_slice(&row_buf);
         }
     }
 

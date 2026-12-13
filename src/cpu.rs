@@ -253,13 +253,7 @@ impl Rv32Cpu {
                             (a / b) as u32
                         }
                     }
-                    (0x01, 5) => {
-                        if v2 == 0 {
-                            u32::MAX
-                        } else {
-                            v1 / v2
-                        }
-                    }
+                    (0x01, 5) => v1.checked_div(v2).unwrap_or(u32::MAX),
                     (0x01, 6) => {
                         let a = v1 as i32;
                         let b = v2 as i32;
@@ -271,13 +265,7 @@ impl Rv32Cpu {
                             (a % b) as u32
                         }
                     }
-                    (0x01, 7) => {
-                        if v2 == 0 {
-                            v1
-                        } else {
-                            v1 % v2
-                        }
-                    }
+                    (0x01, 7) => v1.checked_rem(v2).unwrap_or(v1),
                     _ => return self.fail(Trap::IllegalInstruction(inst)),
                 };
                 self.write_reg(d, out);
